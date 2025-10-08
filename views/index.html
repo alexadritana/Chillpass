@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FokusAcademy</title>
+    
+    <!-- CDN para utilizar mensajes de SweetAlert -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- CDN de fontawesome para el uso de iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Uso de estilos personalizados -->
+    <link rel="stylesheet" href="../css/Sidebar.css">
+    <link rel="stylesheet" href="../css/index.css">
+    
+    <!-- jQuery CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body data-current-page="dashboard" data-page-title="Dashboard">
+    <!-- Contenedor para el sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userName">Juan Pérez</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p class="logout">Cerrar Sesión</p>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido de la página -->
+        <main class="page-content" id="pageContent">
+            <!-- Sección de bienvenida -->
+            <div class="welcome-section">
+                <h2 class="welcome-title">¡Bienvenido a CHILLPASS!</h2>
+                <p class="welcome-subtitle">Organiza tu vida estudiantil de manera eficiente</p>
+                <p class="welcome-description">
+                Consulta tu horario, notas, asistencia y mantente al día con tus recordatorios.
+                </p>
+            </div>
+
+            <!-- Cards del dashboard -->
+            <div class="dashboard-cards">
+                <div class="dashboard-card" onclick="navigateTo('horarios')">
+                    <div class="card-header">
+                        <h3 class="card-title">Horarios</h3>
+                        <div class="card-icon primary">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Consulta tus horarios de clases y actividades programadas. 
+                        Mantente organizado y nunca te pierdas una clase importante.
+                    </div>
+                    <div class="card-footer">
+                        <span>Próxima clase: Matemáticas - 10:00 AM</span>
+                        <a href="./horario.html" class="card-link">
+                            Ver más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" onclick="navigateTo('notas')">
+                    <div class="card-header">
+                        <h3 class="card-title">Notas</h3>
+                        <div class="card-icon success">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Revisa tus calificaciones y progreso académico. 
+                        Mantén un seguimiento de tu rendimiento en cada materia.
+                    </div>
+                    <div class="card-footer">
+                        <span>Promedio general: 8.5/10</span>
+                        <a href="./notas.html" class="card-link">
+                            Ver más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" onclick="navigateTo('asistencias')">
+                    <div class="card-header">
+                        <h3 class="card-title">Asistencias</h3>
+                        <div class="card-icon warning">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Controla tu asistencia a clases y actividades. 
+                        Mantén un registro de tu puntualidad y participación.
+                    </div>
+                    <div class="card-footer">
+                        <span>Asistencia: 92%</span>
+                        <a href="./asistencias.html" class="card-link">
+                            Ver más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" onclick="navigateTo('recordatorios')">
+                    <div class="card-header">
+                        <h3 class="card-title">Recordatorios</h3>
+                        <div class="card-icon info">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Gestiona tus recordatorios y tareas pendientes. 
+                        Nunca olvides una fecha importante o entrega.
+                    </div>
+                    <div class="card-footer">
+                        <span>5 recordatorios pendientes</span>
+                        <a href="./recordatorios.html" class="card-link">
+                            Ver más <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/main.js"></script>
+    <script src="../js/index.js"></script>
+    <script src="../js/Navigate.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>

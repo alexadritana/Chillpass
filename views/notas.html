@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas - FokusAcademy</title>
+    
+    <!-- CDN para utilizar mensajes de SweetAlert -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- CDN de fontawesome para el uso de iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Uso de estilos personalizados -->
+    <link rel="stylesheet" href="../css/Sidebar.css">
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/notas.css">
+    
+    <!-- jQuery CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body data-current-page="notas" data-page-title="Notas">
+    <!-- Contenedor para el sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Notas</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userName">Juan Pérez</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p class="logout">Cerrar Sesión</p>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido de la página -->
+        <main class="page-content" id="pageContent">
+            <!-- Sección de bienvenida -->
+            <div class="welcome-section">
+                <h2 class="welcome-title">¡Gestiona tus Notas Académicas!</h2>
+                <p class="welcome-subtitle">Mantén un seguimiento detallado de tu rendimiento académico</p>
+                <p class="welcome-description">
+                    Consulta tus calificaciones, analiza tu progreso y mantente al día con tu desempeño en cada materia.
+                </p>
+            </div>
+
+            <!-- Resumen de notas -->
+            <div class="notas-summary">
+                <div class="summary-card">
+                    <div class="summary-icon primary">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Promedio General</h3>
+                        <p class="summary-value">0.0</p>
+                        <span class="summary-label">Sin datos</span>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon success">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Mejor Nota</h3>
+                        <p class="summary-value">-</p>
+                        <span class="summary-label">Sin materias</span>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Materias en Riesgo</h3>
+                        <p class="summary-value">0</p>
+                        <span class="summary-label">Sin materias</span>
+                    </div>
+                </div>
+                
+                <div class="summary-card">
+                    <div class="summary-icon info">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="summary-content">
+                        <h3>Créditos Aprobados</h3>
+                        <p class="summary-value">0/0</p>
+                        <span class="summary-label">0% completado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles de filtrado -->
+            <div class="notas-controls">
+                <div class="controls-left">
+                    <button class="btn-add-nota" id="addNotaBtn">
+                        <i class="fas fa-plus"></i> Agregar Nota
+                    </button>
+                </div>
+                
+                <div class="controls-right">
+                    <div class="filter-group">
+                        <label for="periodoFilter">Período:</label>
+                        <select id="periodoFilter" class="form-control">
+                            <option value="all">Todos los períodos</option>
+                            <option value="2025-1" selected>2025-1</option>
+                            <option value="2024-2">2024-2</option>
+                            <option value="2024-1">2024-1</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="materiaFilter">Materia:</label>
+                        <select id="materiaFilter" class="form-control">
+                            <option value="all">Todas las materias</option>
+                        </select>
+                    </div>
+                    
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-view="tabla">
+                            <i class="fas fa-table"></i> Tabla
+                        </button>
+                        <button class="view-btn" data-view="graficos">
+                            <i class="fas fa-chart-bar"></i> Gráficos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de tabla (por defecto) -->
+            <div class="notas-view" id="tablaView">
+                <div class="table-container">
+                    <h3 class="section-title">Notas por Materia</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="notas-table">
+                            <thead>
+                                <tr>
+                                    <th>MATERIA</th>
+                                    <th>PROFESOR</th>
+                                    <th>PARCIAL 1</th>
+                                    <th>PARCIAL 2</th>
+                                    <th>FINAL</th>
+                                    <th>PROMEDIO</th>
+                                    <th>ESTADO</th>
+                                    <th>ACCIONES</th>
+                                </tr>
+                            </thead>
+                           <tbody id="notasTableBody">
+                            <tr id="noDataRow">
+                                <td colspan="8" class="text-center">
+                                    <div class="no-data-message">
+                                        <div class="no-data-icon">
+                                            <i class="fas fa-clipboard-list"></i>
+                                        </div>
+                                        <h4>No hay materias registradas</h4>
+                                        <p>Haz clic en <strong>"Agregar Nota"</strong> para comenzar a registrar tus calificaciones</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de gráficos (oculta inicialmente) -->
+            <div class="notas-view" id="graficosView" style="display: none;">
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Evolución de Notas</h3>
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-line"></i>
+                            <p>Gráfico de evolución temporal</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3 class="chart-title">Distribución por Materias</h3>
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>Gráfico de distribución</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para agregar/editar notas -->
+    <div class="modal" id="notaModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Agregar Nueva Nota</h3>
+                <button class="close-modal" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="notaForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="materia">Materia:</label>
+                        <input type="text" id="materia" class="form-control" placeholder="Ingrese el nombre de la materia" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profesor">Profesor:</label>
+                        <input type="text" id="profesor" class="form-control" placeholder="Ingrese el nombre del profesor" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tipoNota">Tipo de Nota:</label>
+                        <select id="tipoNota" class="form-control" required>
+                            <option value="">Seleccionar tipo</option>
+                            <option value="parcial1">Parcial 1</option>
+                            <option value="parcial2">Parcial 2</option>
+                            <option value="final">Final</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="tarea">Tarea</option>
+                            <option value="proyecto">Proyecto</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="valorNota">Nota (0-10):</label>
+                        <input type="number" id="valorNota" class="form-control" min="0" max="10" step="0.1" placeholder="Ingrese la nota" required>
+                        </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fechaNota">Fecha:</label>
+                        <input type="date" id="fechaNota" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="periodo">Período:</label>
+                        <select id="periodo" class="form-control" required>
+                            <option value="2025-1">2025-1</option>
+                            <option value="2024-2">2024-2</option>
+                            <option value="2024-1">2024-1</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="observaciones">Observaciones:</label>
+                    <textarea id="observaciones" class="form-control" rows="3" placeholder="Comentarios adicionales (opcional)"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelNotaBtn">Cancelar</button>
+                    <button type="submit" class="btn-save">Guardar Nota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para ver detalles -->
+    <div class="modal" id="detalleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detalleTitle">Detalles de la Materia</h3>
+                <button class="close-modal" id="closeDetalleModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="detalle-content">
+                <div class="detalle-info">
+                    <div class="info-item">
+                        <label>Materia:</label>
+                        <span id="detalleMateriaName">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Código:</label>
+                        <span id="detalleMateriaCode">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Profesor:</label>
+                        <span id="detalleProfesor">-</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Período:</label>
+                        <span id="detallePeriodo">-</span>
+                    </div>
+                </div>
+                
+                <div class="detalle-notas">
+                    <h4>Historial de Notas</h4>
+                    <div class="notas-history">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/main.js"></script>
+    <script src="../js/index.js"></script>
+    <script src="../js/Navigate.js"></script>
+    <script src="../js/notas.js"></script>
+    <script>
+        // Cargar sidebar dinámicamente
+        $(document).ready(function() {
+            $('#sidebar-container').load('../includes/sidebar.html', function() {
+                // Marcar el enlace actual como activo
+                $('.nav-link[data-page="notas"]').addClass('active');
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Función para agregar materias al filtro cuando se guarden
+        function agregarMateriaAlFiltro(nombreMateria) {
+            const filtro = document.getElementById('materiaFilter');
+            const existe = Array.from(filtro.options).some(option => option.value === nombreMateria.toLowerCase());
+            
+            if (!existe) {
+                const option = document.createElement('option');
+                option.value = nombreMateria.toLowerCase();
+                option.textContent = nombreMateria;
+                filtro.appendChild(option);
+            }
+        }
+    </script>
+</body>
+</html>

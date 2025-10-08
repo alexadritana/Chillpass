@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencias - FokusAcademy</title>
+    
+    <!-- CDN para utilizar mensajes de SweetAlert -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- CDN de fontawesome para el uso de iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Uso de estilos personalizados -->
+    <link rel="stylesheet" href="../css/Sidebar.css">
+    <link rel="stylesheet" href="../css/index.css">
+    
+    <!-- jQuery CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    
+    <style>
+        /* Estilos específicos para la página de asistencias */
+        .attendance-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            text-align: center;
+        }
+
+        .summary-card .icon {
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .summary-card .icon.present {
+            background: var(--success-color);
+        }
+
+        .summary-card .icon.absent {
+            background: var(--danger-color);
+        }
+
+        .summary-card .icon.late {
+            background: var(--warning-color);
+        }
+
+        .summary-card .icon.total {
+            background: var(--info-color);
+        }
+
+        .summary-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card p {
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .attendance-controls {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 0.5rem;
+            background: var(--white);
+            color: var(--gray-900);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .add-attendance-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-attendance-btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .attendance-table {
+            background: var(--white);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: var(--gray-50);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .table-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .table-content {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        td {
+            color: var(--gray-700);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-present {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .status-absent {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .status-late {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .subject-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .date-cell {
+            color: var(--gray-600);
+        }
+
+        .percentage-cell {
+            font-weight: 600;
+        }
+
+        .good-percentage {
+            color: var(--success-color);
+        }
+
+        .warning-percentage {
+            color: var(--warning-color);
+        }
+
+        .danger-percentage {
+            color: var(--danger-color);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray-500);
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-400);
+        }
+
+        @media (max-width: 768px) {
+            .attendance-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-controls {
+                justify-content: center;
+            }
+
+            .summary-card h3 {
+                font-size: 1.5rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body data-current-page="asistencias" data-page-title="Asistencias">
+    <!-- Contenedor para el sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Asistencias</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userName">Juan Pérez</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p class="logout">Cerrar Sesión</p>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido de la página -->
+        <main class="page-content" id="pageContent">
+            <!-- Sección de bienvenida -->
+            <div class="welcome-section">
+                <h2 class="welcome-title">Control de Asistencias</h2>
+                <p class="welcome-subtitle">Monitorea tu asistencia y puntualidad</p>
+                <p class="welcome-description">
+                    Revisa tu historial, estadísticas y asegúrate de cumplir con los requisitos académicos.
+                </p>
+            </div>
+
+            <!-- Resumen de asistencias -->
+            <div class="attendance-summary">
+                <div class="summary-card">
+                    <div class="icon present">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <h3>24</h3>
+                    <p>Clases Asistidas</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon absent">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <h3>2</h3>
+                    <p>Faltas</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon late">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>1</h3>
+                    <p>Tardanzas</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon total">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>92%</h3>
+                    <p>Asistencia Total</p>
+                </div>
+            </div>
+
+            <!-- Controles de filtrado -->
+            <div class="attendance-controls">
+                <div class="filter-controls">
+                    <select class="filter-select" id="monthFilter">
+                        <option value="">Todos los meses</option>
+                        <option value="01">Enero</option>
+                        <option value="02">Febrero</option>
+                        <option value="03">Marzo</option>
+                        <option value="04">Abril</option>
+                        <option value="05">Mayo</option>
+                        <option value="06">Junio</option>
+                        <option value="07">Julio</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                    <select class="filter-select" id="subjectFilter">
+                        <option value="">Todas las materias</option>
+                        <option value="matematicas">Matemáticas</option>
+                        <option value="fisica">Física</option>
+                        <option value="quimica">Química</option>
+                        <option value="historia">Historia</option>
+                        <option value="literatura">Literatura</option>
+                    </select>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">Todos los estados</option>
+                        <option value="present">Presente</option>
+                        <option value="absent">Ausente</option>
+                        <option value="late">Tardanza</option>
+                    </select>
+                </div>
+                <button class="add-attendance-btn" onclick="addAttendance()">
+                    <i class="fas fa-plus"></i>
+                    Registrar Asistencia
+                </button>
+            </div>
+
+            <!-- Tabla de asistencias -->
+            <div class="attendance-table">
+                <div class="table-header">
+                    <h3>Historial de Asistencias</h3>
+                </div>
+                <div class="table-content">
+                    <table id="attendanceTable">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Materia</th>
+                                <th>Hora</th>
+                                <th>Estado</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <tr>
+                                <td class="date-cell">2024-07-14</td>
+                                <td class="subject-name">Matemáticas</td>
+                                <td>08:00 - 10:00</td>
+                                <td><span class="status-badge status-present">Presente</span></td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="date-cell">2024-07-14</td>
+                                <td class="subject-name">Física</td>
+                                <td>10:30 - 12:30</td>
+                                <td><span class="status-badge status-late">Tardanza</span></td>
+                                <td>Llegó 10 minutos tarde</td>
+                            </tr>
+                            <tr>
+                                <td class="date-cell">2024-07-13</td>
+                                <td class="subject-name">Química</td>
+                                <td>14:00 - 16:00</td>
+                                <td><span class="status-badge status-present">Presente</span></td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="date-cell">2024-07-12</td>
+                                <td class="subject-name">Historia</td>
+                                <td>08:00 - 10:00</td>
+                                <td><span class="status-badge status-absent">Ausente</span></td>
+                                <td>Justificado médico</td>
+                            </tr>
+                            <tr>
+                                <td class="date-cell">2024-07-12</td>
+                                <td class="subject-name">Literatura</td>
+                                <td>10:30 - 12:30</td>
+                                <td><span class="status-badge status-present">Presente</span></td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="date-cell">2024-07-11</td>
+                                <td class="subject-name">Matemáticas</td>
+                                <td>08:00 - 10:00</td>
+                                <td><span class="status-badge status-present">Presente</span></td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/main.js"></script>
+    <script src="../js/Navigate.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Función para agregar nueva asistencia
+        function addAttendance() {
+            Swal.fire({
+                title: 'Registrar Asistencia',
+                html: `
+                    <div style="text-align: left; margin: 1rem 0;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Materia:</label>
+                        <select id="swal-subject" class="swal2-input" style="width: 100%;">
+                            <option value="">Seleccionar materia</option>
+                            <option value="matematicas">Matemáticas</option>
+                            <option value="fisica">Física</option>
+                            <option value="quimica">Química</option>
+                            <option value="historia">Historia</option>
+                            <option value="literatura">Literatura</option>
+                        </select>
+                        
+                        <label style="display: block; margin: 1rem 0 0.5rem 0; font-weight: 600;">Fecha:</label>
+                        <input type="date" id="swal-date" class="swal2-input" style="width: 100%;">
+                        
+                        <label style="display: block; margin: 1rem 0 0.5rem 0; font-weight: 600;">Estado:</label>
+                        <select id="swal-status" class="swal2-input" style="width: 100%;">
+                            <option value="">Seleccionar estado</option>
+                            <option value="present">Presente</option>
+                            <option value="absent">Ausente</option>
+                            <option value="late">Tardanza</option>
+                        </select>
+                        
+                        <label style="display: block; margin: 1rem 0 0.5rem 0; font-weight: 600;">Observaciones:</label>
+                        <textarea id="swal-observations" class="swal2-textarea" placeholder="Observaciones adicionales (opcional)"></textarea>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Registrar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#2563eb',
+                preConfirm: () => {
+                    const subject = document.getElementById('swal-subject').value;
+                    const date = document.getElementById('swal-date').value;
+                    const status = document.getElementById('swal-status').value;
+                    const observations = document.getElementById('swal-observations').value;
+                    
+                    if (!subject || !date || !status) {
+                        Swal.showValidationMessage('Por favor completa todos los campos obligatorios');
+                        return false;
+                    }
+                    
+                    return { subject, date, status, observations };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Aquí iría la lógica para guardar la asistencia
+                    Swal.fire({
+                        title: '¡Éxito!',
+                        text: 'Asistencia registrada correctamente',
+                        icon: 'success',
+                        confirmButtonColor: '#2563eb'
+                    });
+                }
+            });
+        }
+
+        // Función para filtrar la tabla
+        function filterTable() {
+            const monthFilter = document.getElementById('monthFilter').value;
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            const rows = document.querySelectorAll('#attendanceTableBody tr');
+            
+            rows.forEach(row => {
+                const date = row.cells[0].textContent;
+                const subject = row.cells[1].textContent.toLowerCase();
+                const status = row.cells[3].querySelector('.status-badge').textContent.toLowerCase();
+                
+                let showRow = true;
+                
+                if (monthFilter && !date.includes(`-${monthFilter}-`)) {
+                    showRow = false;
+                }
+                
+                if (subjectFilter && !subject.includes(subjectFilter)) {
+                    showRow = false;
+                }
+                
+                if (statusFilter) {
+                    const statusMap = {
+                        'present': 'presente',
+                        'absent': 'ausente',
+                        'late': 'tardanza'
+                    };
+                    if (status !== statusMap[statusFilter]) {
+                        showRow = false;
+                    }
+                }
+                
+                row.style.display = showRow ? '' : 'none';
+            });
+        }
+
+        // Event listeners para los filtros
+        document.getElementById('monthFilter').addEventListener('change', filterTable);
+        document.getElementById('subjectFilter').addEventListener('change', filterTable);
+        document.getElementById('statusFilter').addEventListener('change', filterTable);
+
+        // Animación de entrada para las cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.summary-card');
+            cards.forEach((card, index) => {
+                card.style.animation = `fadeIn 0.5s ease-out ${index * 0.1}s both`;
+            });
+        });
+    </script>
+</body>
+</html>

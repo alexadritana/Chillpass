@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario Académico - FokusAcademy</title>
+    
+    <!-- CDN para utilizar mensajes de SweetAlert -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- CDN de FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Uso de estilos personalizados -->
+    <link rel="stylesheet" href="../css/Sidebar.css">
+    <link rel="stylesheet" href="../css/index.css">
+    <link rel="stylesheet" href="../css/horario.css">
+    
+    <!-- jQuery CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body data-current-page="horario" data-page-title="Horario Académico">
+    <!-- Contenedor para el sidebar -->
+    <div id="sidebar-container"></div>
+
+    <!-- Contenido Principal -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-left">
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Horario Académico</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="userName">Juan Pérez</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <p class="logout">Cerrar Sesión</p>
+                </button>
+            </div>
+        </header>
+
+        <!-- Contenido de la página -->
+        <main class="page-content" id="pageContent">
+            <div class="welcome-section">
+                <h2 class="welcome-title">Gestiona tu Horario Académico</h2>
+                <p class="welcome-subtitle">Organiza tus clases, profesores y aulas</p>
+                <p class="welcome-description">
+                    Mantén un control visual de todas tus materias con horarios
+                </p>
+            </div>
+
+            <!-- Formulario y Horario en dos columnas -->
+            <div class="dashboard-cards">
+                <!-- Formulario para agregar clases -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Nueva Clase</h3>
+                        <div class="card-icon primary">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <form id="class-form">
+                            <div class="form-group">
+                                <label for="class-name">Materia:</label>
+                                <input type="text" id="class-name" placeholder="Nombre de la materia..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-professor">Profesor:</label>
+                                <input type="text" id="class-professor" placeholder="Nombre del profesor..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-room">Aula:</label>
+                                <input type="text" id="class-room" placeholder="Número de aula..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-day">Día:</label>
+                                <select id="class-day" required>
+                                    <option value="">Selecciona un día</option>
+                                    <option value="Lunes">Lunes</option>
+                                    <option value="Martes">Martes</option>
+                                    <option value="Miércoles">Miércoles</option>
+                                    <option value="Jueves">Jueves</option>
+                                    <option value="Viernes">Viernes</option>
+                                    <option value="Sábado">Sábado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-start-time">Hora de Inicio:</label>
+                                <input type="time" id="class-start-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-end-time">Hora de Fin:</label>
+                                <input type="time" id="class-end-time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="class-color">Color:</label>
+                                <div class="color-picker">
+                                    <input type="color" id="class-color" value="#007bff">
+                                    <div class="color-options">
+                                        <div class="color-option" data-color="#007bff" style="background-color: #007bff;"></div>
+                                        <div class="color-option" data-color="#28a745" style="background-color: #28a745;"></div>
+                                        <div class="color-option" data-color="#dc3545" style="background-color: #dc3545;"></div>
+                                        <div class="color-option" data-color="#ffc107" style="background-color: #ffc107;"></div>
+                                        <div class="color-option" data-color="#17a2b8" style="background-color: #17a2b8;"></div>
+                                        <div class="color-option" data-color="#6f42c1" style="background-color: #6f42c1;"></div>
+                                        <div class="color-option" data-color="#fd7e14" style="background-color: #fd7e14;"></div>
+                                        <div class="color-option" data-color="#e83e8c" style="background-color: #e83e8c;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Agregar Clase
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Horario semanal -->
+                <div class="dashboard-card schedule-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Horario Semanal</h3>
+                        <div class="card-icon info">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div id="schedule-grid" class="schedule-grid">
+                            <!-- El horario se generará aquí dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de clases -->
+            <div class="dashboard-cards">
+                <div class="dashboard-card full-width">
+                    <div class="card-header">
+                        <h3 class="card-title">Todas las Clases</h3>
+                        <div class="card-icon success">
+                            <i class="fas fa-list"></i>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div id="class-list" class="class-list">
+                            <!-- Las clases se agregarán aquí dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/main.js"></script>
+    <script src="../js/index.js"></script>
+    <script src="../js/Navigate.js"></script>
+    <script src="../js/horario.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>
